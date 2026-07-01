@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-lang-key="title-1"></title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+
+  <style>
+    .language-container,
+    .home-btn {
+      display: flex !important;
+      opacity: 1 !important;
+    }
+  </style>
+
+  <body>
+    <main>
+      <a class="home-btn" href="index.html">
+        <img src="./assets/images/home.png" alt="" />
+      </a>
+
+      <div class="topic-title-1" data-lang-key="title-1"></div>
+
+      <div class="language-container">
+        <div class="english active">E</div>
+        <div class="hindi">H</div>
+        <div class="gujrati">G</div>
+      </div>
+
+      <div class="pages">
+        <div class="page page-1">
+          <a href="not-possible.html" data-lang-key="num-1"></a>
+          <div data-lang-key="title-1"></div>
+        </div>
+
+        <div class="page page-2">
+          <a href="avoid-dwidal.html" data-lang-key="num-2"></a>
+          <div data-lang-key="title-2"></div>
+        </div>
+
+        <div class="page page-3">
+          <a href="disadvantages.html" data-lang-key="num-3"></a>
+          <div data-lang-key="title-3"></div>
+        </div>
+      </div>
+
+      <div class="swiper-container-wrapper">
+        <div class="video-container">
+          <div class="swiper video-swiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                <video src="./assets/videos/1-1.mp4" muted loop playsinline></video>
+              </div>
+
+              <div class="swiper-slide">
+                <video src="./assets/videos/1-2.mp4" muted loop playsinline></video>
+              </div>
+
+              <div class="swiper-slide">
+                <video src="./assets/videos/1-3.mp4" muted loop playsinline></video>
+              </div>
+
+              <div class="swiper-slide">
+                <video src="./assets/videos/1-4.mp4" muted loop playsinline></video>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-container">
+          <div class="swiper text-swiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                <p data-lang-key="slide-1.1"></p>
+              </div>
+
+              <div class="swiper-slide">
+                <p data-lang-key="slide-1.2"></p>
+              </div>
+
+              <div class="swiper-slide">
+                <p data-lang-key="slide-1.3"></p>
+              </div>
+
+              <div class="swiper-slide">
+                <p data-lang-key="slide-1.4"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="./assets/js/app.js"></script>
+
+    <script>
+      const popAudio = new Audio("./assets/audio/pop.mp3");
+      const engAudio = new Audio("./assets/audio/Eng.mpeg");
+      const hinAudio = new Audio("./assets/audio/Hin.mpeg");
+      const gujAudio = new Audio("./assets/audio/Guj.mpeg");
+      const topicAudio = new Audio("./assets/audio/topic.mp3");
+      const swiperAudio = new Audio("./assets/audio/swiper.mp3");
+
+      function playAudio(audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+
+      const homeBtn = document.querySelector(".home-btn");
+      const englishBtn = document.querySelector(".english");
+      const hindiBtn = document.querySelector(".hindi");
+      const gujratiBtn = document.querySelector(".gujrati");
+
+      homeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        const href = homeBtn.getAttribute("href");
+        playAudio(popAudio);
+
+        setTimeout(() => {
+          window.location.href = href;
+        }, 300);
+      });
+
+      englishBtn.addEventListener("click", () => {
+        playAudio(engAudio);
+      });
+
+      hindiBtn.addEventListener("click", () => {
+        playAudio(hinAudio);
+      });
+
+      gujratiBtn.addEventListener("click", () => {
+        playAudio(gujAudio);
+      });
+
+      (() => {
+        const pages = document.querySelectorAll(".pages .page");
+
+        pages.forEach((page) => {
+          page.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const link = this.querySelector("a");
+            if (!link) return;
+
+            if (this.classList.contains("is-open")) {
+              playAudio(topicAudio);
+
+              setTimeout(() => {
+                window.location.href = link.href;
+              }, 300);
+
+              return;
+            }
+
+            pages.forEach((item) => item.classList.remove("is-open"));
+            this.classList.add("is-open");
+          });
+        });
+      })();
+
+      const textSwiper = new Swiper(".text-swiper", {
+        effect: "slide",
+        speed: 800,
+        loop: false,
+        allowTouchMove: false,
+      });
+
+      const videoSwiper = new Swiper(".video-swiper", {
+        effect: "slide",
+        speed: 800,
+        loop: false,
+        allowTouchMove: true,
+
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+
+        on: {
+          init(swiper) {
+            updateNavButtons(swiper);
+            playActiveVideo(swiper);
+          },
+
+          slideChangeTransitionStart(swiper) {
+            pauseAllVideos();
+            textSwiper.slideTo(swiper.activeIndex);
+          },
+
+          slideChangeTransitionEnd(swiper) {
+            updateNavButtons(swiper);
+            playActiveVideo(swiper);
+          },
+        },
+      });
+
+      const prevBtn = document.querySelector(".swiper-button-prev");
+      const nextBtn = document.querySelector(".swiper-button-next");
+
+      prevBtn.addEventListener("click", () => {
+        playAudio(swiperAudio);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        playAudio(swiperAudio);
+      });
+
+      function updateNavButtons(swiper) {
+        const prevBtn = document.querySelector(".swiper-button-prev");
+        const nextBtn = document.querySelector(".swiper-button-next");
+
+        if (!prevBtn || !nextBtn) return;
+
+        prevBtn.style.display = swiper.isBeginning ? "none" : "block";
+        nextBtn.style.display = swiper.isEnd ? "none" : "block";
+      }
+
+      function pauseAllVideos() {
+        document.querySelectorAll(".video-swiper video").forEach((video) => {
+          video.pause();
+          video.currentTime = 0;
+        });
+      }
+
+      function playActiveVideo(swiper) {
+        const activeSlide = swiper.slides[swiper.activeIndex];
+        if (!activeSlide) return;
+
+        const video = activeSlide.querySelector("video");
+
+        if (video) {
+          video.play().catch(() => {});
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-lang-key="title"></title>
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+
+  <body>
+    <main>
+      <button class="click" data-lang-key="click">click</button>
+
+      <a class="home-btn" href="index.html">
+        <img src="./assets/images/home.png" alt="" />
+      </a>
+
+      <div class="page-title"></div>
+
+      <div class="language-container">
+        <div class="english active">E</div>
+        <div class="hindi">H</div>
+        <div class="gujrati">G</div>
+      </div>
+
+      <div class="drag" data-lang-key="drag"></div>
+
+      <div class="slider">
+        <div class="slider-btn"></div>
+      </div>
+
+      <div class="container">
+        <div class="box milk">
+          <img src="./assets/images/milk.png" alt="" />
+          <div class="milk-text box-text" data-lang-key="milk"></div>
+          <div class="title" data-lang-key="title"></div>
+        </div>
+
+        <div class="box daal">
+          <img src="./assets/images/daal.png" alt="" />
+          <div class="daal-text box-text" data-lang-key="daal"></div>
+          <div class="title" data-lang-key="title"></div>
+        </div>
+      </div>
+
+      <div class="dwidal-title" data-lang-key="title"></div>
+
+      <div class="dwidal-img">
+        <img src="./assets/images/mix.png" alt="" />
+      </div>
+
+      <img class="bottom-arrow" src="./assets/images/bottom-arrow.png" alt="" />
+
+      <div class="description" data-lang-key="descrp"></div>
+
+      <div class="topic-container">
+        <div class="topic topic-1">
+          <img src="./assets/images/t1.png" alt="" />
+          <a
+            href="not-possible.html"
+            class="topic-title"
+            data-lang-key="title-1"
+          ></a>
+        </div>
+        <div class="topic topic-2">
+          <img src="./assets/images/t2.png" alt="" />
+          <a
+            href="avoid-dwidal.html"
+            class="topic-title"
+            data-lang-key="title-2"
+          ></a>
+        </div>
+        <div class="topic topic-3">
+          <img src="./assets/images/t3.png" alt="" />
+          <a
+            href="disadvantages.html"
+            class="topic-title"
+            data-lang-key="title-3"
+          ></a>
+        </div>
+      </div>
+    </main>
+
+    <script src="./assets/js/app.js"></script>
+
+    <script>
+      const clickBtn = document.querySelector(".click");
+      const slider = document.querySelector(".slider");
+      const sliderBtn = document.querySelector(".slider-btn");
+      const dragText = document.querySelector(".drag");
+
+      const milkImg = document.querySelector(".milk img");
+      const daalImg = document.querySelector(".daal img");
+
+      const milkText = document.querySelector(".milk-text");
+      const daalText = document.querySelector(".daal-text");
+
+      const milkTitle = document.querySelector(".milk .title");
+      const daalTitle = document.querySelector(".daal .title");
+      const dwidalTitle = document.querySelector(".dwidal-title");
+
+      const pageTitle = document.querySelector(".page-title");
+      const homeBtn = document.querySelector(".home-btn");
+      const languageContainer = document.querySelector(".language-container");
+
+      const englishBtn = document.querySelector(".english");
+      const hindiBtn = document.querySelector(".hindi");
+      const gujratiBtn = document.querySelector(".gujrati");
+
+      const container = document.querySelector(".container");
+      const dwidalImg = document.querySelector(".dwidal-img");
+      const description = document.querySelector(".description");
+      const bottomArrow = document.querySelector(".bottom-arrow");
+      const topicContainer = document.querySelector(".topic-container");
+      const topicLinks = document.querySelectorAll(".topic-title");
+
+      const popAudio = new Audio("./assets/audio/pop.mp3");
+      const engAudio = new Audio("./assets/audio/Eng.mpeg");
+      const hinAudio = new Audio("./assets/audio/Hin.mpeg");
+      const gujAudio = new Audio("./assets/audio/Guj.mpeg");
+      const transitionAudio = new Audio("./assets/audio/transition.mp3");
+      const swiperAudio = new Audio("./assets/audio/swiper.mp3");
+      const topicAudio = new Audio("./assets/audio/topic.mp3");
+
+      function playAudio(audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+
+      let isDragging = false;
+      let minLeft = 0;
+      let maxLeft = 0;
+      let finalDone = false;
+      let clickStage = 0;
+
+      function updateLimits() {
+        minLeft = 0;
+        maxLeft = slider.clientWidth - sliderBtn.clientWidth;
+      }
+
+      function animatePage(progress) {
+        milkImg.style.left = `${-35 + progress * 100}%`;
+        daalImg.style.right = `${-35 + progress * 100}%`;
+
+        milkText.style.left = `${45 - progress * 25}%`;
+        daalText.style.right = `${45 - progress * 25}%`;
+
+        milkText.style.opacity = 1 - progress;
+        daalText.style.opacity = 1 - progress;
+
+        milkTitle.style.left = `${100 - progress * 43}%`;
+        daalTitle.style.right = `${100 - progress * 44}%`;
+
+        if (progress >= 0.99 && !finalDone) {
+          finalDone = true;
+          playAudio(transitionAudio);
+          finishAnimation();
+        }
+      }
+
+      function finishAnimation() {
+        slider.classList.add("hide-slow");
+        dragText.classList.add("hide-slow");
+
+        pageTitle.style.width = "18vw";
+
+        milkTitle.style.display = "none";
+        daalTitle.style.display = "none";
+
+        dwidalTitle.style.display = "block";
+
+        homeBtn.style.display = "block";
+        languageContainer.style.display = "flex";
+
+        setTimeout(() => {
+          homeBtn.style.opacity = "1";
+          languageContainer.style.opacity = "1";
+
+          dwidalTitle.style.top = "-4.5vw";
+          dwidalTitle.style.left = "50%";
+          dwidalTitle.style.transform = "translateX(-50%) scale(0.35)";
+
+          clickBtn.style.display = "block";
+
+          setTimeout(() => {
+            clickBtn.style.opacity = "1";
+          }, 100);
+        }, 100);
+      }
+
+      homeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        const href = homeBtn.getAttribute("href");
+        playAudio(popAudio);
+
+        setTimeout(() => {
+          window.location.href = href;
+        }, 300);
+      });
+
+      englishBtn.addEventListener("click", () => {
+        playAudio(engAudio);
+      });
+
+      hindiBtn.addEventListener("click", () => {
+        playAudio(hinAudio);
+      });
+
+      gujratiBtn.addEventListener("click", () => {
+        playAudio(gujAudio);
+      });
+
+      clickBtn.addEventListener("click", () => {
+        playAudio(swiperAudio);
+
+        if (clickStage === 0) {
+          clickStage = 1;
+
+          clickBtn.classList.add("go-down");
+          container.classList.add("hide-content");
+
+          dwidalImg.classList.add("show");
+
+          setTimeout(() => {
+            dwidalImg.classList.add("go-left");
+            description.classList.add("show");
+            bottomArrow.classList.add("show");
+          }, 500);
+        }
+      });
+
+      bottomArrow.addEventListener("click", () => {
+        playAudio(swiperAudio);
+
+        dwidalImg.classList.add("move-left");
+        description.classList.add("move-right");
+        bottomArrow.classList.add("hide");
+
+        setTimeout(() => {
+          topicContainer.classList.add("show");
+          playAudio(swiperAudio);
+        }, 600);
+      });
+
+      topicLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          const href = link.getAttribute("href");
+          playAudio(topicAudio);
+
+          setTimeout(() => {
+            window.location.href = href;
+          }, 300);
+        });
+      });
+
+      updateLimits();
+      window.addEventListener("resize", updateLimits);
+
+      sliderBtn.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        sliderBtn.setPointerCapture(e.pointerId);
+      });
+
+      sliderBtn.addEventListener("pointermove", (e) => {
+        if (!isDragging || finalDone) return;
+
+        const sliderRect = slider.getBoundingClientRect();
+
+        let left = e.clientX - sliderRect.left - sliderBtn.clientWidth / 2;
+        left = Math.max(minLeft, Math.min(left, maxLeft));
+
+        sliderBtn.style.left = `${left}px`;
+
+        const progress = left / maxLeft;
+        animatePage(progress);
+      });
+
+      sliderBtn.addEventListener("pointerup", (e) => {
+        isDragging = false;
+        sliderBtn.releasePointerCapture(e.pointerId);
+      });
+
+      sliderBtn.addEventListener("pointercancel", () => {
+        isDragging = false;
+      });
+    </script>
+  </body>
+</html>
